@@ -1,0 +1,10 @@
+package com.upeu.media.repository;
+
+import com.upeu.media.entity.Media;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface MediaRepository extends JpaRepository<Media, Long> {
+    List<Media> findByActivoTrue();
+    List<Media> findByReferenciaIdAndReferenciaEntidad(Long referenciaId, String referenciaEntidad);
+}

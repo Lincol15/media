@@ -1,0 +1,16 @@
+name: media-dev
+
+services:
+  mysql-media-dev:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_media
+    ports:
+      - "3396:3306"
+    volumes:
+      - mysql_media_dev_data:/var/lib/mysql
+
+volumes:
+  mysql_media_dev_data:

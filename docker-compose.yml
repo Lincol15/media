@@ -1,0 +1,51 @@
+name: media-prod
+
+services:
+  mysql-media:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MEDIA_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MEDIA_MYSQL_DATABASE}
+    ports:
+      - "3396:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${MEDIA_MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - mysql_media_data:/var/lib/mysql
+    networks:
+      - media-int
+
+  media:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql-media:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      CONFIG_SERVER_URL: ${CONFIG_SERVER_URL}
+      MEDIA_DB_HOST: ${MEDIA_DB_HOST}
+      MEDIA_DB_PORT: ${MEDIA_DB_PORT}
+      MEDIA_DB_NAME: ${MEDIA_DB_NAME}
+      MEDIA_DB_USERNAME: ${MEDIA_DB_USERNAME}
+      MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}
+    ports:
+      - "8088:8088"
+    networks:
+      - media-int
+      - ms-net
+
+volumes:
+  mysql_media_data:
+
+networks:
+  ms-net:
+    external: true
+    name: ms-net
+  media-int:
+    name: media-int
